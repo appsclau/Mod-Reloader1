@@ -10,23 +10,39 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
-      - name: Preparar Python
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
       - name: Ofuscar el codigo antes de compilar
         run: |
           pip install python-minifier
           python ofuscar_build.py
           rm -f ofuscar_build.py
+      - name: Instalar dependencias
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git zip unzip autoconf automake libtool libtool-bin libltdl-dev pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
+          pip install buildozer==1.5.0 Cython==0.29.36 setuptools
       - name: Compilar con Buildozer
-        id: buildozer
-        uses: ArtemSBulgakov/buildozer-action@v1
+        run: |
+          sed -i '/^\[app\]/a p4a.branch = v2024.01.21' buildozer.spec
+          set -o pipefail
+          buildozer -v android debug < <(yes) 2>&1 | tee build.log
+      - name: Guardar el registro si falla
+        if: failure()
+        uses: actions/upload-artifact@v4
         with:
-          command: buildozer android debug
-          buildozer_version: stable
+          name: registro-del-error
+          path: build.log
+          if-no-files-found: ignore
+      - name: Poner el nombre al APK
+        run: mv bin/*.apk "bin/Mod Reloader.apk"
       - name: Guardar el APK
         uses: actions/upload-artifact@v4
         with:
-          name: ModReloader-apk
-          path: ${{ steps.buildozer.outputs.filename }}
+          name: Mod Reloader
+          path: bin/Mod Reloader.apk
