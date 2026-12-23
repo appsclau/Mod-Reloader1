@@ -1,0 +1,32 @@
+name: Crear APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Ofuscar el codigo antes de compilar
+        run: |
+          pip install python-minifier
+          python ofuscar_build.py
+          rm -f ofuscar_build.py
+      - name: Compilar con Buildozer
+        id: buildozer
+        uses: ArtemSBulgakov/buildozer-action@v1
+        with:
+          command: buildozer android debug
+          buildozer_version: stable
+      - name: Guardar el APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ModReloader-apk
+          path: ${{ steps.buildozer.outputs.filename }}
