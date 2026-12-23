@@ -1,0 +1,77 @@
+Mod Reloader para Android
+=========================
+
+Es la app del celular: importa mods (.zip o carpeta), los ordena, detecta de que
+tratan (autos, armas, skins...) y los INSTALA en GTA San Andreas. Usa el mismo
+codigo que la version de escritorio (nucleo.py, modtipos.py).
+
+IMPORTANTE: este paquete es el proyecto, no el APK. El APK hay que compilarlo
+(en tu PC o en la nube); abajo esta el camino mas facil, sin instalar nada.
+Lo probamos por partes (la logica y la pantalla, en una PC), pero NO se compilo
+ni se probo en un celular de verdad ni con el juego real.
+
+
+1) Sacar el APK (GitHub, gratis, sin instalar nada)
+---------------------------------------------------
+ a) Crea una cuenta en github.com y un repositorio nuevo (boton "New").
+ b) Sube TODO el contenido de esta carpeta al repositorio ("Add file" ->
+    "Upload files"). Tiene que quedar buildozer.spec, main.py... en la raiz.
+    Si no se sube la carpeta oculta .github, crea el archivo a mano: "Add file" ->
+    "Create new file", nombre  .github/workflows/apk.yml  y pega el contenido de
+    apk.yml (esta en esta carpeta).
+ c) Entra en la pestana "Actions" y abre "Crear APK" (si no corre solo, boton
+    "Run workflow"). Tarda 20-40 minutos la primera vez.
+ d) Cuando termine, entra en esa ejecucion, baja a "Artifacts" y descarga
+    "ModReloader-apk" (viene en un .zip: dentro esta el .apk).
+ e) Pasalo al celular, abrelo y acepta "instalar de fuentes desconocidas".
+Si la compilacion falla, copia el error de Actions y pasamelo para corregirlo.
+
+El APK sale para ARM de 32 bits (armeabi-v7a), como tu celular; tambien corre en
+celulares de 64 bits. (android.archs en buildozer.spec)
+
+
+2) Usarla
+---------
+ - Al abrir, da el permiso de almacenamiento.
+ - Config: "Carpeta de mods" (donde guarda tus mods, por defecto
+   /storage/emulated/0/ModReloader/mods) y "Carpeta de datos del juego" (por
+   defecto /storage/emulated/0/Android/data/com.rockstargames.gtasa/files).
+ - "+ Mod" (un .zip/.tar.gz o varios archivos sueltos) o "+ Skins". Al importar un auto con nombre
+   propio (lambo.dff + lambo.txd) te pregunta que auto del juego reemplaza
+   (infernus, turismo...) y renombra los dos archivos.
+ - Toca un mod: la app busca una imagen en internet (Bing) y la pone arriba del nombre.
+ - "Activar / Desactivar" cambia el mod elegido. Se aplica con "Lanzar juego" o "Aplicar cambios".
+
+Que hace poner un mod en el juego (activado):
+ - Autos (.dff/.txd con nombre de auto del juego): los mete dentro de gta3.img,
+   en la entrada de ese auto. Antes guarda la original (en <carpeta de
+   mods>/.respaldo) para poder devolverla al apagar el mod (desactivado).
+ - Lo demas (data/, cleo/, anim/, text/... o .cfg/.ide/.cs sueltos): se copia a la
+   carpeta de datos con la misma ruta; si habia un archivo igual, se guarda una
+   copia para restaurarla al quitar.
+ - Archivos de PC (.asi/.dll, ENB...) y documentos no se instalan.
+Haz una copia de tu carpeta del juego antes de la primera vez.
+
+
+Seguridad del codigo: antes de compilar, el flujo de GitHub (apk.yml) ofusca el
+codigo de la app: le quita los comentarios, las explicaciones de cada funcion y
+les pone nombres sin sentido a las variables. Asi, alguien que abra el .apk con
+un descompilador ve una maraña de codigo sin explicaciones, no el codigo claro
+que tenes aqui. No cambia en nada como funciona la app, y solo se aplica a la
+copia que compila GitHub: tu copia de main.py, nucleo.py, etc. queda legible,
+como siempre.
+
+3) Limites (leelos)
+-------------------
+ - Android 11 o mas nuevo: Android no deja a ninguna app tocar Android/data de
+   otra app. Ahi la app avisa que no puede instalar. En Android 10 o menos
+   funciona. (Se puede usar igual para importar y ordenar mods.)
+ - gta3.img: se busca en <datos>/models/gta3.img (o hasta 3 carpetas mas abajo).
+   Asumimos que tu juego lo tiene ahi y que es formato VER2; si no, la app avisa
+   y no cambia nada. Si el auto no existe en tu gta3.img, tampoco.
+ - Las rutas de destino (data/, cleo/...) son las del juego de PC; no las
+   verificamos en el juego de Android.
+ - Texturas .txd de PC (DXT): en algunos celulares (Mali/PowerVR) pueden verse
+   mal o cerrar el juego. Si pasa, hay que convertirlas.
+ - .rar y .7z: en el celular no hay 7-Zip; usa .zip o .tar.gz.
+ - No incluye (todavia) la comunidad, subir mods ni la imagen automatica con IA.
